@@ -22,3 +22,16 @@ python tools/publish.py
 ```
 
 出力先は book/learn-spark-ja.pdf です。図の欠落や段落とページ番号の重なりがあれば生成を中断します。商業印刷に回す際は、印刷所の指定に合わせて表紙の背幅、塗り足し、色空間、入稿用 PDF の規格を調整してください。
+
+## 第 4 部の実行と図版
+
+第 31 ～ 40 章は PySpark 4.3.0 の spark-pipelines とローカルの Spark Connect（local[2]）で実行しました。共通の入力定義は course/pipelines/orders.py です。各章の本文と章末の解答例には、それぞれ新しい作業ディレクトリを割り当てます。YAML の storage はチェックポイント、spark-warehouse は出力表、cli-番号.log は CLI の標準出力と標準エラーの記録です。
+
+第 4 部の図は、実行後の Parquet を Bash の疑似端末から読み直し、xterm.js に表示された端末を Chromium で撮影したものです。図中の RUN には実習ツールが表示した作業場所を設定しました。次の例では最初のコマンドで表示されたパスを入力してください。
+
+```bash
+python tools/pipeline_lab.py 40 --practice
+read -r -p '作業場所: ' RUN
+python tools/pipeline_tables.py "$RUN"
+python tools/pipeline_tables.py "$RUN" answer
+```

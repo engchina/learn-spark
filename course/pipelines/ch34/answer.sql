@@ -1,0 +1,2 @@
+CREATE MATERIALIZED VIEW answer AS
+SELECT day, yen FROM daily WHERE yen < 4000;

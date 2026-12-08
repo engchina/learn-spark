@@ -1,6 +1,6 @@
-# 全 30 章の実測結果
+# 全 40 章の実測結果
 
-WSL 2、Ubuntu 24.04、Python 3.12、Java 21、Apache Spark 4.3.0 の local[2] で、本文 90 ステップと章末の練習 30 題を実行しました。以下は実習ツールが各ステップの標準出力に記録した値です。実行計画の内部番号、Spark UI のポート、ファイル名は実行ごとに変わることがあります。
+WSL 2、Ubuntu 24.04、Python 3.12、Java 21、Apache Spark 4.3.0 の local[2] で、第 1 ～ 30 章の本文 90 ステップと章末の練習 30 題を実行しました。以下は実習ツールが各ステップの標準出力に記録した値です。実行計画の内部番号、Spark UI のポート、ファイル名は実行ごとに変わることがあります。
 
 ## 第1章　Ubuntu と Spark を用意する
 
@@ -1237,3 +1237,218 @@ expected 12100 actual 12100 slips 6
 | 公式配布版の pi.py／SparkPi | 3.135880／3.143115715578578（乱数で変動） |
 | 公式配布版の dataframe.R | 最後の照会で Justin を取得 |
 | 第 30 章を spark-submit で実行 | 6 件、12,100 円、訂正による増加は上野店の 800 円 |
+
+# 第4部　宣言型パイプラインの実測結果
+
+本文と解答例は各章とも別の作業場所で実行し、出力された Parquet を読みました。行の順序は比較のために整えています。
+
+## 第31章　伝票一覧を定義し、計画と実行を比べる
+
+**本文の出力表**
+
+```text
+[receipts]
+  id=101  shop=Kanda
+  id=102  shop=Ueno
+  id=103  shop=Kanda
+  id=104  shop=Ueno
+  id=105  shop=Kanda
+  id=106  shop=Ueno
+```
+
+**章末の answer 表**
+
+```text
+[answer]
+  shop=Kanda  slips=3
+  shop=Ueno  slips=3
+```
+
+
+## 第32章　Python で一枚ごとの売上を保存する
+
+**本文の出力表**
+
+```text
+[lines]
+  id=101  book=A  yen=2400
+  id=102  book=B  yen=800
+  id=103  book=B  yen=2400
+  id=104  book=C  yen=1500
+  id=105  book=C  yen=3000
+  id=106  book=A  yen=1200
+```
+
+**章末の answer 表**
+
+```text
+[answer]
+  total=11300
+```
+
+
+## 第33章　一時ビューで金額の式を共有する
+
+**本文の出力表**
+
+```text
+[shops]
+  shop=Kanda  yen=7800
+  shop=Ueno  yen=3500
+```
+
+**章末の answer 表**
+
+```text
+[answer]
+  shop=Kanda  largest=3000
+  shop=Ueno  largest=1500
+```
+
+
+## 第34章　SQL の依存関係から売上のピークを探す
+
+**本文の出力表**
+
+```text
+[daily]
+  day=2026-04-01  yen=3200
+  day=2026-04-02  yen=3900
+  day=2026-04-03  yen=4200
+[peak]
+  day=2026-04-03  yen=4200
+```
+
+**章末の answer 表**
+
+```text
+[answer]
+  day=2026-04-01  yen=3200
+  day=2026-04-02  yen=3900
+```
+
+
+## 第35章　店舗別の表をループで登録する
+
+**本文の出力表**
+
+```text
+[sales_kanda]
+  id=101  yen=2400
+  id=103  yen=2400
+  id=105  yen=3000
+[sales_ueno]
+  id=102  yen=800
+  id=104  yen=1500
+  id=106  yen=1200
+```
+
+**章末の answer 表**
+
+```text
+[answer]
+  shop=Kanda  yen=7800
+  shop=Ueno  yen=3500
+```
+
+
+## 第36章　到着した CSV をストリーミング表へ読む
+
+**本文の出力表**
+
+```text
+[arrivals]
+  id=101  day=2026-04-01  shop=Kanda  book=A  qty=2  price=1200
+  id=102  day=2026-04-01  shop=Ueno  book=B  qty=1  price=800
+  id=103  day=2026-04-02  shop=Kanda  book=B  qty=3  price=800
+```
+
+**章末の answer 表**
+
+```text
+[answer]
+  slips=3  copies=6
+```
+
+
+## 第37章　二つの到着口を一つのストリームに集める
+
+**本文の出力表**
+
+```text
+[merged]
+  id=101  day=2026-04-01  shop=Kanda  book=A  qty=2  price=1200
+  id=102  day=2026-04-01  shop=Ueno  book=B  qty=1  price=800
+  id=103  day=2026-04-02  shop=Kanda  book=B  qty=3  price=800
+  id=104  day=2026-04-02  shop=Ueno  book=C  qty=1  price=1500
+  id=105  day=2026-04-03  shop=Kanda  book=C  qty=2  price=1500
+  id=106  day=2026-04-03  shop=Ueno  book=A  qty=1  price=1200
+```
+
+**章末の answer 表**
+
+```text
+[answer]
+  slips=6  ids=6
+```
+
+
+## 第38章　不正な伝票を検査用の表に分ける
+
+**本文の出力表**
+
+```text
+[accepted]
+  id=101  yen=2400
+  id=102  yen=800
+  id=103  yen=2400
+  id=104  yen=1500
+  id=105  yen=3000
+  id=106  yen=1200
+[rejected]
+  id=107  qty=0  price=1200
+```
+
+**章末の answer 表**
+
+```text
+[answer]
+  inspected_slips=7
+```
+
+
+## 第39章　更新対象を選んで書籍別の冊数を出す
+
+**本文の出力表**
+
+```text
+[stock]
+  book=A  copies=3
+  book=B  copies=4
+  book=C  copies=3
+```
+
+**章末の answer 表**
+
+```text
+[answer]
+  copies=10
+```
+
+
+## 第40章　訂正を反映した閉店報告を宣言する
+
+**本文の出力表**
+
+```text
+[closing]
+  shop=Kanda  slips=3  yen=7800
+  shop=Ueno  slips=3  yen=4300
+```
+
+**章末の answer 表**
+
+```text
+[answer]
+  correction=800
+```

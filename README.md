@@ -1,17 +1,19 @@
 # 手を動かして学ぶ Apache Spark 4.3.0
 
-**WSL 2 の Ubuntu で学ぶ、全 30 章の日本語ハンズオン**
+**WSL 2 の Ubuntu で学ぶ、全 40 章の日本語ハンズオン**
 
-最初の題材は、Spark 自身の README です。対話シェルで一行を読み、単語を数え、その操作を一つのアプリにまとめます。続いて、神田と上野の書店から届いた 6 枚の伝票を使い、結合、集計、実行計画、ストリームの再開へと進みます。最後は、訂正を反映した閉店報告を作り、原本から計算した金額と突き合わせます。
+最初の題材は、Spark 自身の README です。対話シェルで一行を読み、単語を数え、その操作を一つのアプリにまとめます。続いて、神田と上野の書店から届いた 6 枚の伝票を使い、結合、集計、実行計画、ストリームの再開へと進みます。第 30 章では、訂正を反映した閉店報告を作り、原本から計算した金額と突き合わせます。第 4 部では同じ伝票から、Spark Declarative Pipelines の SQL と Python で店舗別の表と訂正後の日報を作ります。
 
 [第 1 章から始める](course/01-beginner/ch01.md)　｜　[書籍版 PDF](book/learn-spark-ja.pdf)　｜　[実測結果](book/results.md)
 
 ### 本書の使い方
 
 1. 第 1 章で Ubuntu 24.04、Python 3.12、Java 21 を用意します。実習には PySpark 4.3.0 を使います。HDFS やクラウドの契約は不要です。
-2. 章の実行コマンドは Ubuntu の端末に入力します。表示された Python を読み、Enter で実行し、結果を見てからもう一度 Enter を押します。第 2 章では本物の PySpark シェルにも入力します。
+2. 第 1 ～ 30 章の実行コマンドは Ubuntu の端末に入力します。表示された Python を読み、Enter で実行し、結果を見てからもう一度 Enter を押します。第 2 章では本物の PySpark シェルにも入力します。
 3. 章末でまず答えを予想し、練習用のコマンドで解答例を実行します。各章は新しい作業場所で始まります。前の章で変更したファイルを探す必要はありません。
-4. 実行の最後に出る .lab/run_…/ch… が今回の保存先です。step1.txt から順に実際の出力が入り、章末の解答例は step4.txt に残ります。
+4. 第 1 ～ 30 章では、実行の最後に出る .lab/run_…/ch… が今回の保存先です。step1.txt から順に実際の出力が入り、章末の解答例は step4.txt に残ります。
+
+5. 第 31 ～ 40 章では --step で設定と SQL または Python を確認し、Enter でパイプラインを実行します。--practice は章末の解答表も生成します。
 
 ### 入力する場所を見分ける
 
@@ -55,6 +57,21 @@
 - [第28章　到着済みのファイルをストリームで読む](course/03-advanced/ch28.md)
 - [第29章　処理位置を引き継いで再開する](course/03-advanced/ch29.md)
 - [第30章　総合演習　閉店報告を作って検算する](course/03-advanced/ch30.md)
+
+### 第4部　宣言型パイプライン編
+
+- [第31章　伝票一覧を定義し、計画と実行を比べる](course/04-pipelines/ch31.md)
+- [第32章　Python で一枚ごとの売上を保存する](course/04-pipelines/ch32.md)
+- [第33章　一時ビューで金額の式を共有する](course/04-pipelines/ch33.md)
+- [第34章　SQL の依存関係から売上のピークを探す](course/04-pipelines/ch34.md)
+- [第35章　店舗別の表をループで登録する](course/04-pipelines/ch35.md)
+- [第36章　到着した CSV をストリーミング表へ読む](course/04-pipelines/ch36.md)
+- [第37章　二つの到着口を一つのストリームに集める](course/04-pipelines/ch37.md)
+- [第38章　不正な伝票を検査用の表に分ける](course/04-pipelines/ch38.md)
+- [第39章　更新対象を選んで書籍別の冊数を出す](course/04-pipelines/ch39.md)
+- [第40章　訂正を反映した閉店報告を宣言する](course/04-pipelines/ch40.md)
+
+第 31 章で追加の Python パッケージを導入します。本文と解答例はそれぞれ新しい .lab/sdp… に設定、入力、CLI ログ、出力表を保存します。元の定義を試しに書き換える場合は course/pipelines/ch番号 のファイルを編集してから実習を起動します。[Spark 4.3.0 宣言型パイプライン公式ガイド](https://spark.apache.org/docs/4.3.0/declarative-pipelines-programming-guide.html)
 
 ### Quick Start との対応
 

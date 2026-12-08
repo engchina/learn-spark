@@ -1,0 +1,2 @@
+CREATE MATERIALIZED VIEW receipts AS
+SELECT id, shop FROM orders;

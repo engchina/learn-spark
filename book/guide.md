@@ -134,3 +134,19 @@ bin/spark-submit --master 'local[2]' examples/src/main/r/dataframe.R
 **継続的に処理する。** 第 28・29 章から先は、ソースとシンクが保証する範囲、イベント時刻、遅延データの扱いを確認します。[Structured Streaming ガイド](https://spark.apache.org/docs/4.3.0/streaming/index.html)
 
 公式 Quick Start とサンプルの実装は、それぞれ文書とソースで照合できます。[Quick Start 4.3.0](https://spark.apache.org/docs/4.3.0/quick-start.html) · [公式 examples](https://github.com/apache/spark/tree/v4.3.0/examples/src/main)
+
+## 宣言型パイプラインの定義と出力をたどる
+
+第 4 部では、実習ツールが各章のプロジェクトを .lab の下に用意します。--step を指定すると、端末で設定と定義を読んでから CLI を実行できます。作業場所を別の端末で開けば、元の CSV、実際の定義、実行ログ、出力を順にたどれます。
+
+| 確かめたいこと | 見る場所 |
+|---|---|
+| 何を登録するか | spark-pipeline.yml の libraries と definitions/ |
+| 入力の列名と型 | 共通の orders.py、ストリームは各章の lesson.py |
+| どのフローが完了したか | cli-1.log。第 31 章では検査の次の cli-2.log |
+| 実際に保存された値 | spark-warehouse/ の各表。pipeline_tables.py で表示 |
+| どこまで読み終えたか | 第 36・37 章の checkpoints/ 配下 |
+
+第 31 章の dry-run は名前の解決やグラフの検査に、第 39 章の --refresh は更新対象の指定に使います。--full-refresh は対象のデータとチェックポイントを消して再計算する指定です。原本を再読できるか確認して使います。
+
+[Apache Spark 4.3.0 公式プログラミングガイド](https://spark.apache.org/docs/4.3.0/declarative-pipelines-programming-guide.html)
