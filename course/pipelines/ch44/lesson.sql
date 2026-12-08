@@ -1,0 +1,7 @@
+CREATE STREAMING TABLE current_orders
+FLOW AUTO CDC
+FROM STREAM(changes)
+KEYS (id)
+APPLY AS DELETE WHEN op = 'VOID'
+SEQUENCE BY rev
+COLUMNS (id, shop, qty, price);

@@ -150,3 +150,17 @@ bin/spark-submit --master 'local[2]' examples/src/main/r/dataframe.R
 第 31 章の dry-run は名前の解決やグラフの検査に、第 39 章の --refresh は更新対象の指定に使います。--full-refresh は対象のデータとチェックポイントを消して再計算する指定です。原本を再読できるか確認して使います。
 
 [Apache Spark 4.3.0 公式プログラミングガイド](https://spark.apache.org/docs/4.3.0/declarative-pipelines-programming-guide.html)
+
+## 増分処理と全量更新を追試する
+
+第 5 部は、同じ章の中でレジからの到着順を再現します。最初の Enter の前に、表示された作業場所を別の端末で開きます。各回の Enter で spark-pipelines run が一回実行されます。複数回の章では次の入力や設定が準備されたところで再び待ちます。
+
+| 調べること | 作業場所の中で見るもの |
+|---|---|
+| どの変更がいつ届いたか | inbox/ 配下の JSON。第 50 章では archived-Ueno.json も比較 |
+| 何をどこへ書いたか | definitions/ の定義と spark-pipeline.yml の設定 |
+| どのフローが完了したか | cli-1.log、cli-2.log などの has COMPLETED 行 |
+| 業務データをどう検算したか | result-番号.txt と practice.txt。SQL は course/pipelines/ch番号/ |
+| 外部に何が残ったか | 第 47・48・50 章の outbox/ とその中の part ファイル |
+
+実習ツールをもう一度起動すると別の作業場所から始まります。各回を同じ表で比べるには、一度の起動の中で Enter を押して進めます。Auto CDC の表はサーバー終了時に解放されます。JSON、照合記録、外部 Sink のファイルは終了後も開けます。

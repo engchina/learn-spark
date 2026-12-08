@@ -1,4 +1,4 @@
-# 全 40 章の実測結果
+# 全 50 章の実測結果
 
 WSL 2、Ubuntu 24.04、Python 3.12、Java 21、Apache Spark 4.3.0 の local[2] で、第 1 ～ 30 章の本文 90 ステップと章末の練習 30 題を実行しました。以下は実習ツールが各ステップの標準出力に記録した値です。実行計画の内部番号、Spark UI のポート、ファイル名は実行ごとに変わることがあります。
 
@@ -1451,4 +1451,161 @@ expected 12100 actual 12100 slips 6
 ```text
 [answer]
   correction=800
+```
+
+# 第5部　各回と練習の実測結果
+
+実習用サーバーを章ごとに起動し、各 CLI 実行後の照合 SQL と最終状態に対する練習 SQL の出力を記録しました。
+
+## 第41章　二店から一つの台帳へ追記する
+
+```text
+第1回の照合
+  id=101  shop=Kanda  qty=2  price=1200
+  id=102  shop=Ueno  qty=1  price=800
+  id=103  shop=Kanda  qty=3  price=800
+  id=104  shop=Ueno  qty=1  price=1500
+  id=105  shop=Kanda  qty=2  price=1500
+  id=106  shop=Ueno  qty=1  price=1200
+
+練習の照合
+  shop=Kanda  yen=7800
+  shop=Ueno  yen=3500
+```
+
+## 第42章　SQL の追記フローで翌便を受け取る
+
+```text
+第1回の照合
+  shop=Kanda  slips=3
+
+第2回の照合
+  shop=Kanda  slips=3
+  shop=Ueno  slips=4
+
+練習の照合
+  slips=7  ids=6
+```
+
+## 第43章　Auto CDC で改訂後の冊数に更新する
+
+```text
+第1回の照合
+  id=101  qty=2  rev=1
+  id=102  qty=1  rev=1
+
+第2回の照合
+  id=101  qty=2  rev=1
+  id=102  qty=2  rev=2
+
+練習の照合
+  yen=4000
+```
+
+## 第44章　取消通知を SQL で現在表に反映する
+
+```text
+第1回の照合
+  id=101  shop=Kanda  qty=2
+  id=102  shop=Ueno  qty=1
+  id=103  shop=Kanda  qty=3
+
+第2回の照合
+  id=102  shop=Ueno  qty=1
+  id=103  shop=Kanda  qty=3
+
+練習の照合
+  slips=2  yen=3200
+```
+
+## 第45章　遅れて届く改訂と再送を三回に分けて試す
+
+```text
+第1回の照合
+  id=101  qty=2  rev=1
+  id=102  qty=1  rev=1
+
+第2回の照合
+  id=101  qty=4  rev=3
+
+第3回の照合
+  id=101  qty=4  rev=3
+
+練習の照合
+  id=101  yen=4800
+```
+
+## 第46章　複合キーと二段の順序で明細を更新する
+
+```text
+第1回の照合
+  id=101  line=1  book=A  qty=4
+  id=101  line=2  book=B  qty=1
+
+練習の照合
+  id=101  yen=5600
+```
+
+## 第47章　JSON Sink で受注を配送係に渡す
+
+```text
+第1回の照合
+  id=101  shop=Kanda  yen=2400
+  id=102  shop=Ueno  yen=800
+  id=103  shop=Kanda  yen=2400
+  id=104  shop=Ueno  yen=1500
+  id=105  shop=Kanda  yen=3000
+  id=106  shop=Ueno  yen=1200
+
+練習の照合
+  shop=Kanda  yen=7800
+  shop=Ueno  yen=3500
+```
+
+## 第48章　テキスト Sink で棚出し用の指示を作る
+
+```text
+第1回の照合
+  value=Kanda|101|A|2
+  value=Kanda|103|B|3
+  value=Kanda|105|C|2
+  value=Ueno|102|B|1
+  value=Ueno|104|C|1
+  value=Ueno|106|A|1
+
+練習の照合
+  shop=Kanda  copies=7
+  shop=Ueno  copies=3
+```
+
+## 第49章　指定した表だけ全量再計算する
+
+```text
+第1回の照合
+  id=101  yen=2400
+  id=102  yen=800
+
+第2回の照合
+  id=101  yen=2400
+  id=102  yen=800
+
+第3回の照合
+  id=101  yen=2500
+  id=102  yen=900
+
+練習の照合
+  yen=3400  copies=3
+```
+
+## 第50章　全量更新後の台帳と配送済みファイルを突き合わせる
+
+```text
+第1回の照合
+  bills=6  yen=11300  deliveries=6
+
+第2回の照合
+  bills=3  yen=7800  deliveries=6
+
+練習の照合
+  sold=7  exported=10
 ```

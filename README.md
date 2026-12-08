@@ -1,8 +1,8 @@
 # 手を動かして学ぶ Apache Spark 4.3.0
 
-**WSL 2 の Ubuntu で学ぶ、全 40 章の日本語ハンズオン**
+**WSL 2 の Ubuntu で学ぶ、全 50 章の日本語ハンズオン**
 
-最初の題材は、Spark 自身の README です。対話シェルで一行を読み、単語を数え、その操作を一つのアプリにまとめます。続いて、神田と上野の書店から届いた 6 枚の伝票を使い、結合、集計、実行計画、ストリームの再開へと進みます。第 30 章では、訂正を反映した閉店報告を作り、原本から計算した金額と突き合わせます。第 4 部では同じ伝票から、Spark Declarative Pipelines の SQL と Python で店舗別の表と訂正後の日報を作ります。
+最初の題材は、Spark 自身の README です。対話シェルで一行を読み、単語を数え、その操作を一つのアプリにまとめます。続いて、神田と上野の書店から届いた 6 枚の伝票を使い、結合、集計、実行計画、ストリームの再開へと進みます。第 30 章では、訂正を反映した閉店報告を作り、原本から計算した金額と突き合わせます。第 4 部では同じ伝票から、Spark Declarative Pipelines の SQL と Python で店舗別の表と訂正後の日報を作ります。第 5 部では二店からの追記、取消・再送の反映、配送先への書き出し、台帳の再構築を試します。
 
 [第 1 章から始める](course/01-beginner/ch01.md)　｜　[書籍版 PDF](book/learn-spark-ja.pdf)　｜　[実測結果](book/results.md)
 
@@ -72,6 +72,21 @@
 - [第40章　訂正を反映した閉店報告を宣言する](course/04-pipelines/ch40.md)
 
 第 31 章で追加の Python パッケージを導入します。本文と解答例はそれぞれ新しい .lab/sdp… に設定、入力、CLI ログ、出力表を保存します。元の定義を試しに書き換える場合は course/pipelines/ch番号 のファイルを編集してから実習を起動します。[Spark 4.3.0 宣言型パイプライン公式ガイド](https://spark.apache.org/docs/4.3.0/declarative-pipelines-programming-guide.html)
+
+### 第5部　宣言型パイプライン実践編
+
+- [第41章　二店から一つの台帳へ追記する](course/05-pipeline-operations/ch41.md)
+- [第42章　SQL の追記フローで翌便を受け取る](course/05-pipeline-operations/ch42.md)
+- [第43章　Auto CDC で改訂後の冊数に更新する](course/05-pipeline-operations/ch43.md)
+- [第44章　取消通知を SQL で現在表に反映する](course/05-pipeline-operations/ch44.md)
+- [第45章　遅れて届く改訂と再送を三回に分けて試す](course/05-pipeline-operations/ch45.md)
+- [第46章　複合キーと二段の順序で明細を更新する](course/05-pipeline-operations/ch46.md)
+- [第47章　JSON Sink で受注を配送係に渡す](course/05-pipeline-operations/ch47.md)
+- [第48章　テキスト Sink で棚出し用の指示を作る](course/05-pipeline-operations/ch48.md)
+- [第49章　指定した表だけ全量再計算する](course/05-pipeline-operations/ch49.md)
+- [第50章　全量更新後の台帳と配送済みファイルを突き合わせる](course/05-pipeline-operations/ch50.md)
+
+第 41 章の初回セットアップには JDK 21 と Maven Central への接続が必要です。第 43 ～ 46 章の Auto CDC は、Spark と同じ版の行レベル操作対応テストカタログで実行します。第 47・48・50 章の外部 Sink はローカルのファイル出力です。
 
 ### Quick Start との対応
 

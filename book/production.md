@@ -35,3 +35,11 @@ read -r -p '作業場所: ' RUN
 python tools/pipeline_tables.py "$RUN"
 python tools/pipeline_tables.py "$RUN" answer
 ```
+
+## 第 5 部の実行と図版
+
+第 41 ～ 50 章は Apache Spark 4.3.0 上で、本文 18 回のパイプライン実行と各章末の SQL 10 題を検証しました。図 28 点は実習コマンドを動かした Bash 疑似端末を xterm.js に表示し、本文各回の照合直後と練習の照合直後に Chromium で撮影したものです。巻末の実測結果には、同じ撮影回の出力を収録しました。
+
+カタログの本体は Apache Spark が公開する spark-catalyst_2.13 の 4.3.0 テスト JAR です。教材の BookCatalog はセッションごとに名前空間を初期化します。行レベル操作は Spark のテストカタログが提供し、Auto CDC の MERGE と処理位置の管理は Spark 4.3.0 が実行します。同じ章の CLI は同一 JVM のサーバーに接続します。サーバーの再起動をまたいで使う運用には、メタデータと表を永続化できる行レベル操作対応のカタログが必要です。第 41 章のテストカタログで同じ表に同時に書き込むと、試走で一部の行が欠落したため、この章の二本のフローは順番に実行しています。
+
+[公式の Auto CDC 要件](https://spark.apache.org/docs/4.3.0/declarative-pipelines-programming-guide.html#requirements) ・ [Spark 4.3.0 の Auto CDC 統合テストのカタログ設定](https://github.com/apache/spark/blob/v4.3.0/sql/pipelines/src/test/scala/org/apache/spark/sql/pipelines/graph/AutoCdcGraphExecutionTestMixin.scala)

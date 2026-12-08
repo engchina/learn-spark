@@ -1,0 +1,7 @@
+CREATE STREAMING TABLE ledger;
+
+CREATE FLOW register_k AS INSERT INTO ledger BY NAME
+SELECT * FROM STREAM(kanda_feed);
+
+CREATE FLOW register_u AS INSERT INTO ledger BY NAME
+SELECT * FROM STREAM(ueno_feed);
