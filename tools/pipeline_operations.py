@@ -87,7 +87,7 @@ def next_input(work, chapter, number, rows):
         (work / "inbox/changes/Ueno.json").rename(work / "archived-Ueno.json")
 
 
-def start_server(work, token, *, hive=False, connector_jars=()):
+def start_server(work, token, *, hive=False, connector_jars=(), catalog_conf=None):
     builder = (SparkSession.builder.master("local[2]").appName("Bookshop SDP")
             .config("spark.ui.enabled", "false")
             .config("spark.ui.showConsoleProgress", "false")
@@ -108,6 +108,8 @@ def start_server(work, token, *, hive=False, connector_jars=()):
         if not all(p.is_file() for p in jars):
             raise SystemExit("先に bash tools/catalog/setup.sh を実行してください。")
         builder = builder.config("spark.sql.catalog.shop", CATALOG).config("spark.jars", ",".join(map(str, jars)))
+    if catalog_conf:
+        builder = builder.config(map=catalog_conf)
     return builder.getOrCreate()
 
 

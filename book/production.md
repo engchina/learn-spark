@@ -51,3 +51,11 @@ python tools/pipeline_tables.py "$RUN" answer
 履歴とキー移行は第 5 部のメモリカタログを使います。再起動実験は別構成で、Hive メタストアをローカル Derby に永続化し、Parquet の出力とファイルストリームのチェックポイントを保持しました。各回で Python・JVM を終了し、次の JVM で更新前の行数を実測しました。この二章で復旧を確認した対象は追記表です。
 
 Kafka の実習は単一ノードの Apache Kafka 4.3.2（KRaft）、2 パーティション、複製数 1 で行いました。送信側は Spark 4.3.0 の Kafka コネクターと Kafka クライアント 3.9.2 です。Spark 側のバッチコンシューマーと Kafka 付属のコンソールコンシューマーを別プロセスで実行し、最終配送分を含む全メッセージの key/value と件数を順序に依存せず照合しました。ブローカーは実習終了時に停止します。
+
+## 第 7 部の永続カタログと撮影
+
+Spark 4.3.0 上で Apache Iceberg の Spark 4.2 向け固定スナップショットを使いました。Apache の配布 URL、ビルド元、JAR のハッシュを tools/iceberg に収録しています。各便で Spark の JVM が終了し、次便が同じ HadoopCatalog、倉庫、チェックポイントを開きます。更新前に PID の交代、表 UUID、スナップショット ID と行数を実行ツールで検証します。
+
+Kafka は単一のローカルブローカーを章内で維持し、送信と受信を別々の CLI 実行で更新します。最終便では Kafka 付属のコンソールコンシューマーと Spark の受信内容を重複込みで照合しました。各図は SQL 実行時に保存された結果ファイルを Bash 端末で表示し、Chromium で撮影したものです。
+
+[公式プログラミングガイド](https://spark.apache.org/docs/4.3.0/declarative-pipelines-programming-guide.html) ・ [実習用 Iceberg JAR の出典](../tools/iceberg/README.md)

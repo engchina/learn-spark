@@ -181,3 +181,17 @@ bin/spark-submit --master 'local[2]' examples/src/main/r/dataframe.R
 SCD Type 2 の Python API は stored_as_scd_type=2、SQL は STORED AS SCD TYPE 2 です。4.3.0 の公式ガイドは主に Type 1 を解説しているため、本書の区間例は同版の実行で追試しました。
 
 [公式プログラミングガイド](https://spark.apache.org/docs/4.3.0/declarative-pipelines-programming-guide.html) ・ [同版の SCD Type 2 統合テスト](https://github.com/apache/spark/blob/v4.3.0/sql/pipelines/src/test/scala/org/apache/spark/sql/pipelines/graph/AutoCdcScd2SinglePipelineSuite.scala)
+
+## 別の JVM から同じ台帳を引き継ぐ
+
+第 61 ～ 70 章は実習ごとに専用の作業場所を作り、その中で便ごとに Python と Spark JVM を終了します。一回のコマンドで、同じ保存先を使う一連の起動を追試できます。
+
+| 確かめること | 作業場所に残る記録 |
+| --- | --- |
+| 受信側の読み取り位置 | receive-state 配下のチェックポイント |
+| 同じ表・同じ版からの再開 | state-N.json の before と前便の after |
+| 永続ターゲットと CDC 補助表 | iceberg/default 配下のデータとメタデータ |
+| 本文と解答例 | result-N.txt、practice.txt |
+| Kafka が配った実際の本文 | kafka-consumer.txt（第 67 ～ 70 章） |
+
+第 67 章からは送受信の二本のパイプラインが同じ Kafka トピックを介して動きます。再送は同じ注文を新たに発行する操作です。同一の伝票番号・改訂には同じ本文を使います。配送通数、業務イベント数、現在の伝票数を分けて記録してください。
