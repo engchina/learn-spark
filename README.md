@@ -1,0 +1,73 @@
+# 手を動かして学ぶ Apache Spark 4.3.0
+
+**WSL 2 の Ubuntu で学ぶ、全 30 章の日本語ハンズオン**
+
+最初の題材は、Spark 自身の README です。対話シェルで一行を読み、単語を数え、その操作を一つのアプリにまとめます。続いて、神田と上野の書店から届いた 6 枚の伝票を使い、結合、集計、実行計画、ストリームの再開へと進みます。最後は、訂正を反映した閉店報告を作り、原本から計算した金額と突き合わせます。
+
+[第 1 章から始める](course/01-beginner/ch01.md)　｜　[書籍版 PDF](book/learn-spark-ja.pdf)　｜　[実測結果](book/results.md)
+
+### 本書の使い方
+
+1. 第 1 章で Ubuntu 24.04、Python 3.12、Java 21 を用意します。実習には PySpark 4.3.0 を使います。HDFS やクラウドの契約は不要です。
+2. 章の実行コマンドは Ubuntu の端末に入力します。表示された Python を読み、Enter で実行し、結果を見てからもう一度 Enter を押します。第 2 章では本物の PySpark シェルにも入力します。
+3. 章末でまず答えを予想し、練習用のコマンドで解答例を実行します。各章は新しい作業場所で始まります。前の章で変更したファイルを探す必要はありません。
+4. 実行の最後に出る .lab/run_…/ch… が今回の保存先です。step1.txt から順に実際の出力が入り、章末の解答例は step4.txt に残ります。
+
+### 入力する場所を見分ける
+
+**Ubuntu の $** では python、pyspark、spark-submit などのコマンドを入力します。**Python の >>>** と **Scala の scala>** は、それぞれの言語で式を入力する場所です。本書のコードにはプロンプト記号を含めていません。実習ツールがコードを表示して Enter を待つ場面では、そのコードを打ち直す必要はありません。
+
+### 第1部　初級編
+
+- [第1章　Ubuntu と Spark を用意する](course/01-beginner/ch01.md)
+- [第2章　PySpark のシェルで README を開く](course/01-beginner/ch02.md)
+- [第3章　行を単語に分け、頻度を数える](course/01-beginner/ch03.md)
+- [第4章　繰り返し読む行をキャッシュする](course/01-beginner/ch04.md)
+- [第5章　対話の計算を独立したアプリにする](course/01-beginner/ch05.md)
+- [第6章　単価と冊数から売上を求める](course/01-beginner/ch06.md)
+- [第7章　小計を作り、全店の売上と照合する](course/01-beginner/ch07.md)
+- [第8章　並べ替えて上位の注文を読む](course/01-beginner/ch08.md)
+- [第9章　SQL と DataFrame を行き来する](course/01-beginner/ch09.md)
+- [第10章　分析用のファイルに保存する](course/01-beginner/ch10.md)
+
+### 第2部　中級編
+
+- [第11章　空欄とゼロを区別する](course/02-intermediate/ch11.md)
+- [第12章　日付をそろえ、期間を区切る](course/02-intermediate/ch12.md)
+- [第13章　書籍マスターと結合する](course/02-intermediate/ch13.md)
+- [第14章　重複と改訂を見分ける](course/02-intermediate/ch14.md)
+- [第15章　日別売上の累計を求める](course/02-intermediate/ch15.md)
+- [第16章　店舗を列に展開する](course/02-intermediate/ch16.md)
+- [第17章　JSON の明細を一行ずつ展開する](course/02-intermediate/ch17.md)
+- [第18章　異なる列を持つ配送分を連結する](course/02-intermediate/ch18.md)
+- [第19章　明細と集計の食い違いを探す](course/02-intermediate/ch19.md)
+- [第20章　小さな日報をファイルで渡す](course/02-intermediate/ch20.md)
+
+### 第3部　上級編
+
+- [第21章　実行計画を読み、計算の始まりを知る](course/03-advanced/ch21.md)
+- [第22章　パーティションごとの行数を測る](course/03-advanced/ch22.md)
+- [第23章　キーでデータを配り直す](course/03-advanced/ch23.md)
+- [第24章　小さなマスターを配って結合する](course/03-advanced/ch24.md)
+- [第25章　再利用する中間結果をキャッシュする](course/03-advanced/ch25.md)
+- [第26章　偏ったキーを二段階で集計する](course/03-advanced/ch26.md)
+- [第27章　ディレクトリ分割で読み取り範囲を絞る](course/03-advanced/ch27.md)
+- [第28章　到着済みのファイルをストリームで読む](course/03-advanced/ch28.md)
+- [第29章　処理位置を引き継いで再開する](course/03-advanced/ch29.md)
+- [第30章　総合演習　閉店報告を作って検算する](course/03-advanced/ch30.md)
+
+### Quick Start との対応
+
+| 公式ガイドの主題 | 本書で実行する場所 |
+|---|---|
+| pip 版と配布版、ローカルモード | 第 1・2 章、巻末の配布版ガイド |
+| Python・Scala の対話シェル、README の行数・先頭行・フィルター | 第 2・3 章 |
+| 変換とアクション、最大語数、単語頻度、collect | 第 2・3 章 |
+| cache 後に繰り返し読む、unpersist | 第 4・25 章 |
+| Python アプリ、Python と spark-submit による起動 | 第 5・30 章 |
+| Scala と sbt、Java と Maven、JAR、--py-files | 第 5 章と巻末のアプリ配布ガイド |
+| 付属サンプル、RDD・SQL・クラスタへの進み方 | 巻末の配布版ガイド |
+
+[アプリのビルドと公式サンプル](book/guide.md)　｜　[図版・組版・検証環境](book/production.md)
+
+題材には Spark 4.3.0 タグの README と、本書独自の書店データを使います。README の原文とライセンス・NOTICE を data/spark-4.3.0 に収録しました。Web 上の latest は更新されるため、本書の参照先は版を固定しています。[Apache Spark 4.3.0 Quick Start](https://spark.apache.org/docs/4.3.0/quick-start.html) · [上流の README](https://github.com/apache/spark/blob/v4.3.0/README.md)

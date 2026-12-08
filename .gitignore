@@ -1,0 +1,8 @@
+.venv/
+.lab/
+__pycache__/
+artifacts/
+spark-warehouse/
+
+target/
+.bsp/
