@@ -1,8 +1,8 @@
 # 手を動かして学ぶ Apache Spark 4.3.0
 
-**WSL 2 の Ubuntu で学ぶ、全 70 章の日本語ハンズオン**
+**WSL 2 の Ubuntu で学ぶ、全 60 章の日本語ハンズオン**
 
-最初の題材は、Spark 自身の README です。対話シェルで一行を読み、単語を数え、その操作を一つのアプリにまとめます。続いて、神田と上野の書店から届いた 6 枚の伝票を使い、結合、集計、実行計画、ストリームの再開へと進みます。第 30 章では、訂正を反映した閉店報告を作り、原本から計算した金額と突き合わせます。第 4 部では同じ伝票から、Spark Declarative Pipelines の SQL と Python で店舗別の表と訂正後の日報を作ります。第 5 部では二店からの追記、取消・再送の反映、配送先への書き出し、台帳の再構築を試します。第 6 部は過去時点の注文、プロセス終了後の再開、Kafka への配信、Auto CDC のキー移行を扱います。第 7 部では永続 Iceberg 台帳を別の JVM から再開し、Kafka の再送を含む受注額を検算します。
+最初の題材は、Spark 自身の README です。対話シェルで一行を読み、単語を数え、その操作を一つのアプリにまとめます。続いて、神田と上野の書店から届いた 6 枚の伝票を使い、結合、集計、実行計画、ストリームの再開へと進みます。第 30 章では、訂正を反映した閉店報告を作り、原本から計算した金額と突き合わせます。第 4 部では同じ伝票から、Spark Declarative Pipelines の SQL と Python で店舗別の表と訂正後の日報を作ります。第 5 部では二店からの追記、取消・再送の反映、配送先への書き出し、台帳の再構築を試します。第 6 部は有効期間、永続台帳、Kafka の再送、キーの移行を順に学び、受信 JVM を異常終了させて両店の売上を突合する閉店実習で終わります。
 
 [第 1 章から始める](course/01-beginner/ch01.md)　｜　[書籍版 PDF](book/learn-spark-ja.pdf)　｜　[実測結果](book/results.md)
 
@@ -14,6 +14,17 @@
 4. 第 1 ～ 30 章では、実行の最後に出る .lab/run_…/ch… が今回の保存先です。step1.txt から順に実際の出力が入り、章末の解答例は step4.txt に残ります。
 
 5. 第 31 ～ 40 章では --step で設定と SQL または Python を確認し、Enter でパイプラインを実行します。--practice は章末の解答表も生成します。
+
+### 目的から引く学習順
+
+| 読む範囲 | 書店で仕上げるもの | 次に使う考え方 |
+|---|---|---|
+| 1 ～ 10 | 六枚の伝票から作る売上表 | 型と集計単位 |
+| 11 ～ 20 | 欠損・重複を検査した日報 | 入力と出力の検算 |
+| 21 ～ 30 | 実行計画を読み、再開できる閉店処理 | 計算の分割と処理位置 |
+| 31 ～ 40 | SQL と Python で宣言した日報 | ビュー・表・依存関係 |
+| 41 ～ 50 | 訂正、取消、外部配送を扱う台帳 | 改訂順と全量更新の範囲 |
+| 51 ～ 60 | 障害から復元して原票と照合した閉店報告 | 有効期間・配信位置・コミットの区別 |
 
 ### 入力する場所を見分ける
 
@@ -90,31 +101,29 @@
 
 ### 第6部　履歴・復旧・配信編
 
-- [第51章　訂正前の売上を SCD Type 2 で残す](course/06-history-recovery/ch51.md)
-- [第52章　遅着した改訂を差し込み、過去時点の注文を読む](course/06-history-recovery/ch52.md)
-- [第53章　取消から再受付までの空白を履歴で確かめる](course/06-history-recovery/ch53.md)
-- [第54章　JVM を終了し、永続カタログから台帳を開き直す](course/06-history-recovery/ch54.md)
-- [第55章　新着のない再起動と、次便からの再開を比べる](course/06-history-recovery/ch55.md)
-- [第56章　Kafka Sink で注文を送り、独立した消費者で読む](course/06-history-recovery/ch56.md)
-- [第57章　配信先パーティションとオフセットで伝票を特定する](course/06-history-recovery/ch57.md)
-- [第58章　同じ Kafka キーの訂正を受け手で集計する](course/06-history-recovery/ch58.md)
-- [第59章　店舗ごとの番号にキーを移行し、拒否後に全量再構築する](course/06-history-recovery/ch59.md)
-- [第60章　明細キーで履歴を再構築し、移行後の増分を確かめる](course/06-history-recovery/ch60.md)
+- [第51章　訂正前と訂正後の注文を履歴に残す](course/06-history-recovery/ch51.md)
+- [第52章　遅着した訂正を挿入し、過去の請求額を読む](course/06-history-recovery/ch52.md)
+- [第53章　取消・再受付の空白と古い再送を扱う](course/06-history-recovery/ch53.md)
+- [第54章　前日の原本を移し、永続台帳から再開する](course/06-history-recovery/ch54.md)
+- [第55章　空の便と同じ内容の再入荷を見分ける](course/06-history-recovery/ch55.md)
+- [第56章　Kafka に注文を送り、別の消費者で照合する](course/06-history-recovery/ch56.md)
+- [第57章　配信位置と注文番号を区別して再送を数える](course/06-history-recovery/ch57.md)
+- [第58章　再送を含む原票から現在額と履歴額を求める](course/06-history-recovery/ch58.md)
+- [第59章　店舗キーと明細キーの移行を全量再構築する](course/06-history-recovery/ch59.md)
+- [第60章　総合演習　受信 JVM の異常終了から閉店報告を復元する](course/06-history-recovery/ch60.md)
 
-第 51 ～ 53・59・60 章は第 41 章の行レベル操作対応カタログ、第 54・55 章は永続 Hive メタストアと Parquet、第 56 ～ 58 章はローカル Kafka ブローカーを使用します。各章のセットアップは本文冒頭を参照してください。
+### 宣言型パイプライン公式ガイドとの対応
 
-### 第7部　永続台帳と再配送編
+| ガイドの主題 | 書店で確認すること | 本文 |
+|---|---|---|
+| プロジェクトと CLI | init の生成物、dry-run と run、対象を指定した更新 | 第 31・39・49・50 章 |
+| Python・SQL のデータセット | 一時ビュー、マテリアライズドビュー、ストリーミング表の使い分け | 第 31 ～ 38 章 |
+| 複数フロー | 店舗ごとに入力位置を持ち、一つの台帳に追記する | 第 41・42 章 |
+| Auto CDC | 改訂順、保存列、取消、複合キー、キー変更後の全量再構築 | 第 43 ～ 46・59 章 |
+| 外部 Sink | ファイルや Kafka への出力を受け手側で確認する | 第 47・48・50・56 ～ 58 章 |
+| 環境を固定した応用実験 | 永続表の履歴、チェックポイントからの再開、未コミット便の再処理を原票で検算する | 第 51 ～ 55・60 章 |
 
-- [第61章　初便の原本を移しても訂正を引き継ぐ](course/07-durable-pipelines/ch61.md)
-- [第62章　取消のあとで古い版が届いたときの現在表](course/07-durable-pipelines/ch62.md)
-- [第63章　空の便と同じ内容の再入荷を見分ける](course/07-durable-pipelines/ch63.md)
-- [第64章　遅着した改訂で過去の有効区間を割る](course/07-durable-pipelines/ch64.md)
-- [第65章　取消と再受付の間を空白のまま残す](course/07-durable-pipelines/ch65.md)
-- [第66章　同じ番号を使う二店の履歴を別々に復旧する](course/07-durable-pipelines/ch66.md)
-- [第67章　Kafka の別オフセットに現れた同じ注文を数える](course/07-durable-pipelines/ch67.md)
-- [第68章　訂正の重複配送で膨らむ受信金額を検算する](course/07-durable-pipelines/ch68.md)
-- [第69章　二度届いた遅延訂正を履歴の一区間に収める](course/07-durable-pipelines/ch69.md)
-- [第70章　閉店時の Kafka 原票と永続履歴を独立に突合する](course/07-durable-pipelines/ch70.md)
+公式 API の説明と、教材で使った実行環境・中断地点はそれぞれ次の資料で確認できます。[Spark 4.3.0 公式ガイド](https://spark.apache.org/docs/4.3.0/declarative-pipelines-programming-guide.html) ・ [制作・検証ノート](book/production.md)
 
 ### Quick Start との対応
 

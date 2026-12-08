@@ -3,17 +3,20 @@ import html
 import os
 import re
 from pathlib import Path
+from urllib.parse import urljoin
 
 import markdown
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 BOOK = ROOT / "book"
-LEVELS = ["初級編", "中級編", "上級編", "宣言型パイプライン編", "宣言型パイプライン実践編", "履歴・復旧・配信編", "永続台帳と再配送編"]
+LEVELS = ["初級編", "中級編", "上級編", "宣言型パイプライン編", "宣言型パイプライン実践編", "履歴・復旧・配信編"]
 
 
-def render(text):
-    return markdown.markdown(text, extensions=["fenced_code", "tables"])
+def render(text, source):
+    body = markdown.markdown(text, extensions=["fenced_code", "tables"])
+    base = "https://github.com/engchina/learn-spark/blob/main/" + source.relative_to(ROOT).as_posix()
+    return re.sub(r'<a href="([^"#][^"]*)"', lambda m: '<a href="' + urljoin(base, m[1]) + '"', body)
 
 
 def sheet(body, header, chapter="", style="", anchor=""):
@@ -26,10 +29,12 @@ def manuscript():
     sheets = ['<section class="sheet cover"><span>WSL 2　／　Ubuntu 24.04</span>'
               '<div class="rule"></div><h1>手を動かして学ぶ<br>Apache Spark</h1>'
               '<p>4.3.0 対応　日本語ハンズオン</p>'
-              '<div class="imprint">対話シェルから宣言型パイプラインまで<br>書店の伝票で学ぶ　全 70 章</div></section>']
+              '<div class="imprint">対話シェルから宣言型パイプラインまで<br>書店の伝票で学ぶ　全 60 章</div></section>']
     intro = (ROOT / "README.md").read_text().split("### 本書の使い方")[1].split("### 第1部")[0]
-    sheets.append(sheet("<h1>本書の使い方</h1>" + render(intro), "はじめに"))
+    sheets.append(sheet("<h1>本書の使い方</h1>" + render(intro, ROOT / "README.md"), "はじめに"))
     chapters = sorted((ROOT / "course").glob("0*/ch*.md"))
+    if [p.stem for p in chapters] != [f"ch{i:02}" for i in range(1, 61)]:
+        raise ValueError("本文の章番号は 01 から 60 まで連続している必要があります。")
     titles = [p.read_text().splitlines()[0].split("　", 1)[1] for p in chapters]
     for part, level in enumerate(LEVELS):
         toc = f'<div class="eyebrow">目次　／　第 {part + 1} 部</div><h1>{level}</h1>'
@@ -44,12 +49,12 @@ def manuscript():
         header = f"第 {n} 章　{titles[n-1]}"
         first = f'<div class="eyebrow">{LEVELS[(n-1)//10]}　／　第 {n} 章</div><h1>{titles[n-1]}</h1>'
         for j, section in enumerate(sections):
-            body = (first if j == 0 else "") + render(section)
+            body = (first if j == 0 else "") + render(section, path)
             sheets.append(sheet(body, header, str(n), anchor=f"ch{n}" if j == 0 else ""))
     guide = (BOOK / "guide.md").read_text()
     for section in re.split(r"^## ", guide, flags=re.M)[1:]:
         title, content = section.split("\n", 1)
-        sheets.append(sheet(f'<div class="eyebrow">巻末ガイド</div><h1>{title}</h1>' + render(content), "巻末ガイド"))
+        sheets.append(sheet(f'<div class="eyebrow">巻末ガイド</div><h1>{title}</h1>' + render(content, BOOK / "guide.md"), "巻末ガイド"))
     return "".join(sheets)
 
 

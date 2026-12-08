@@ -167,7 +167,7 @@ bin/spark-submit --master 'local[2]' examples/src/main/r/dataframe.R
 
 ## 履歴・復旧・配信の記録をたどる
 
-第 6 部は教材ルートで python tools/pipeline_history.py 章番号 --step を実行します。--practice を加えると、最後の状態で練習用 SQL も実行します。端末の先頭に出る作業場所を別の端末で開いてください。
+第 6 部は各章冒頭のコマンドを教材ルートで実行します。履歴の基礎とキー移行には pipeline_history.py、永続表と障害復旧には durable_pipeline.py を使います。--practice を加えると、最後の状態で練習用 SQL も実行します。端末の先頭に出る作業場所を別の端末で開いてください。
 
 | 調べたいこと | 照合するもの |
 |---|---|
@@ -184,7 +184,7 @@ SCD Type 2 の Python API は stored_as_scd_type=2、SQL は STORED AS SCD TYPE 
 
 ## 別の JVM から同じ台帳を引き継ぐ
 
-第 61 ～ 70 章は実習ごとに専用の作業場所を作り、その中で便ごとに Python と Spark JVM を終了します。一回のコマンドで、同じ保存先を使う一連の起動を追試できます。
+永続台帳の実習では実習ごとに専用の作業場所を作り、その中で便ごとに Python と Spark JVM を終了します。一回のコマンドで、同じ保存先を使う一連の起動を追試できます。
 
 | 確かめること | 作業場所に残る記録 |
 | --- | --- |
@@ -192,6 +192,6 @@ SCD Type 2 の Python API は stored_as_scd_type=2、SQL は STORED AS SCD TYPE 
 | 同じ表・同じ版からの再開 | state-N.json の before と前便の after |
 | 永続ターゲットと CDC 補助表 | iceberg/default 配下のデータとメタデータ |
 | 本文と解答例 | result-N.txt、practice.txt |
-| Kafka が配った実際の本文 | kafka-consumer.txt（第 67 ～ 70 章） |
+| Kafka が配った実際の本文 | kafka-consumer.txt（Kafka を使う実習） |
 
-第 67 章からは送受信の二本のパイプラインが同じ Kafka トピックを介して動きます。再送は同じ注文を新たに発行する操作です。同一の伝票番号・改訂には同じ本文を使います。配送通数、業務イベント数、現在の伝票数を分けて記録してください。
+第 57・58・60 章では送受信の二本のパイプラインが同じ Kafka トピックを介して動きます。再送は同じ注文を新たに発行する操作です。同一の伝票番号・改訂には同じ本文を使います。配送通数、業務イベント数、現在の伝票数を分けて記録してください。

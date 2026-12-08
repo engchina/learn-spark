@@ -1,4 +1,4 @@
-# 全 70 章の実測結果
+# 全 60 章の実測結果
 
 WSL 2、Ubuntu 24.04、Python 3.12、Java 21、Apache Spark 4.3.0 の local[2] で、第 1 ～ 30 章の本文 90 ステップと章末の練習 30 題を実行しました。以下は実習ツールが各ステップの標準出力に記録した値です。実行計画の内部番号、Spark UI のポート、ファイル名は実行ごとに変わることがあります。
 
@@ -1610,11 +1610,11 @@ expected 12100 actual 12100 slips 6
   sold=7  exported=10
 ```
 
-# 第6部　各回と練習の実測結果
+# 第6部　履歴・復旧・配信の実測結果
 
-各図の撮影回に実行した SQL の出力です。JVM の PID は起動ごとに変わります。第 59・60 章の二回目は、キー変更の拒否を確認してから既存表を照合しました。
+## 第51章　訂正前と訂正後の注文を履歴に残す
 
-## 第51章　訂正前の売上を SCD Type 2 で残す
+### 訂正前の売上を SCD Type 2 で残す
 
 ```text
 第1回の照合
@@ -1630,248 +1630,9 @@ expected 12100 actual 12100 slips 6
   current_yen=4000
 ```
 
-## 第52章　遅着した改訂を差し込み、過去時点の注文を読む
+## 第52章　遅着した訂正を挿入し、過去の請求額を読む
 
-```text
-第1回の照合
-  id=101  qty=2  since=1  until=3
-  id=101  qty=4  since=3  until=None
-
-第2回の照合
-  id=101  qty=2  since=1  until=2
-  id=101  qty=3  since=2  until=3
-  id=101  qty=4  since=3  until=None
-
-練習の照合
-  id=101  qty=3  yen=3600
-```
-
-## 第53章　取消から再受付までの空白を履歴で確かめる
-
-```text
-第1回の照合
-  id=102  qty=1  since=1  until=None
-
-第2回の照合
-  id=102  qty=1  since=1  until=2
-
-第3回の照合
-  id=102  qty=1  since=1  until=2
-  id=102  qty=3  since=4  until=None
-
-練習の照合
-  active_at_3=0
-```
-
-## 第54章　JVM を終了し、永続カタログから台帳を開き直す
-
-```text
-第1回の照合
-JVM pid=168180  更新前の保存行数=0
-コミット済みバッチ 0
-  id=101  shop=Kanda  qty=2
-  id=102  shop=Ueno  qty=1
-
-第2回の照合
-JVM pid=171208  更新前の保存行数=2
-コミット済みバッチ 0, 1
-  id=101  shop=Kanda  qty=2
-  id=102  shop=Ueno  qty=1
-  id=103  shop=Kanda  qty=3
-
-練習の照合
-  slips=3  yen=5600
-```
-
-## 第55章　新着のない再起動と、次便からの再開を比べる
-
-```text
-第1回の照合
-JVM pid=177155  更新前の保存行数=0
-コミット済みバッチ 0
-  slips=2  ids=2
-
-第2回の照合
-JVM pid=183986  更新前の保存行数=2
-コミット済みバッチ 0
-  slips=2  ids=2
-
-第3回の照合
-JVM pid=186129  更新前の保存行数=2
-コミット済みバッチ 0, 1
-  slips=3  ids=3
-
-練習の照合
-  shop=Kanda  copies=5
-  shop=Ueno  copies=1
-```
-
-## 第56章　Kafka Sink で注文を送り、独立した消費者で読む
-
-```text
-第1回の照合
-Kafka CLI と照合済み  6 件
-  id=101  shop=Kanda
-  id=102  shop=Ueno
-  id=103  shop=Kanda
-  id=104  shop=Ueno
-  id=105  shop=Kanda
-  id=106  shop=Ueno
-
-練習の照合
-  yen=11300
-```
-
-## 第57章　配信先パーティションとオフセットで伝票を特定する
-
-```text
-第1回の照合
-Kafka CLI と照合済み  6 件
-  partition=0  id=101  offset=0
-  partition=0  id=103  offset=1
-  partition=0  id=105  offset=2
-  partition=1  id=102  offset=0
-  partition=1  id=104  offset=1
-  partition=1  id=106  offset=2
-
-練習の照合
-  partition=0  slips=3  positions=3
-  partition=1  slips=3  positions=3
-```
-
-## 第58章　同じ Kafka キーの訂正を受け手で集計する
-
-```text
-第1回の照合
-  id=101  rev=1  qty=2
-  id=102  rev=1  qty=1
-
-第2回の照合
-Kafka CLI と照合済み  3 件
-  id=101  rev=1  qty=2
-  id=102  rev=1  qty=1
-  id=102  rev=2  qty=2
-
-練習の照合
-  current_yen=4000
-```
-
-## 第59章　店舗ごとの番号にキーを移行し、拒否後に全量再構築する
-
-```text
-第1回の照合
-  id=101  shop=Ueno  qty=1
-
-第2回の照合
-AUTOCDC_INVALID_STATE.KEY_SCHEMA_DRIFT
-  id=101  shop=Ueno  qty=1
-
-第3回の照合
-  id=101  shop=Kanda  qty=3
-  id=101  shop=Ueno  qty=1
-
-練習の照合
-  orders=2  yen=4400
-```
-
-## 第60章　明細キーで履歴を再構築し、移行後の増分を確かめる
-
-```text
-第1回の照合
-  id=101  line=1  qty=2  since=1  until=2
-  id=101  line=2  qty=1  since=2  until=None
-
-第2回の照合
-AUTOCDC_INVALID_STATE.KEY_SCHEMA_DRIFT
-  id=101  line=1  qty=2  since=1  until=2
-  id=101  line=2  qty=1  since=2  until=None
-
-第3回の照合
-  id=101  line=1  qty=2  since=1  until=3
-  id=101  line=1  qty=3  since=3  until=None
-  id=101  line=2  qty=1  since=2  until=None
-
-第4回の照合
-  id=101  line=1  qty=2  since=1  until=3
-  id=101  line=1  qty=3  since=3  until=None
-  id=101  line=2  qty=1  since=2  until=4
-  id=101  line=2  qty=2  since=4  until=None
-
-練習の照合
-  yen_at_2=3200
-```
-
-# 第7部　永続台帳と再送の実測結果
-
-各章の受信フローを別々の JVM で再開しました。Kafka CLI の照合は送信の重複も件数に含めます。
-
-## 第61章　初便の原本を移しても訂正を引き継ぐ
-
-```text
-第1回の照合　JVM 211382　更新前 0 行
-表 UUID 411fbefc-2e25-4ce3-b810-155645b5ba54
-コミット済みバッチ 0
-  id=101  shop=Kanda  qty=2  rev=1
-  id=102  shop=Ueno  qty=1  rev=1
-
-第2回の照合　JVM 216911　更新前 2 行
-表 UUID 411fbefc-2e25-4ce3-b810-155645b5ba54
-コミット済みバッチ 0,1
-  id=101  shop=Kanda  qty=2  rev=1
-  id=102  shop=Ueno  qty=2  rev=2
-  id=103  shop=Kanda  qty=3  rev=1
-
-練習の照合
-  slips=3  yen=6400
-```
-
-## 第62章　取消のあとで古い版が届いたときの現在表
-
-```text
-第1回の照合　JVM 220347　更新前 0 行
-表 UUID 445351e6-32c2-4e82-84d8-273a21724bb5
-コミット済みバッチ 0
-  id=101  shop=Kanda  qty=2  rev=1
-  id=102  shop=Ueno  qty=1  rev=1
-
-第2回の照合　JVM 223656　更新前 2 行
-表 UUID 445351e6-32c2-4e82-84d8-273a21724bb5
-コミット済みバッチ 0,1
-  id=101  shop=Kanda  qty=4  rev=3
-
-第3回の照合　JVM 228977　更新前 1 行
-表 UUID 445351e6-32c2-4e82-84d8-273a21724bb5
-コミット済みバッチ 0,1,2
-  id=101  shop=Kanda  qty=4  rev=3
-
-練習の照合
-  yen=4800
-```
-
-## 第63章　空の便と同じ内容の再入荷を見分ける
-
-```text
-第1回の照合　JVM 233247　更新前 0 行
-表 UUID e74f9ef4-10b6-48be-990f-39a256cae4b2
-コミット済みバッチ 0
-  orders=2  copies=3
-
-第2回の照合　JVM 236227　更新前 2 行
-表 UUID e74f9ef4-10b6-48be-990f-39a256cae4b2
-コミット済みバッチ 0
-  orders=2  copies=3
-
-第3回の照合　JVM 238464　更新前 2 行
-表 UUID e74f9ef4-10b6-48be-990f-39a256cae4b2
-コミット済みバッチ 0,1
-  orders=2  copies=3
-
-練習の照合
-  id=101  rev=1
-  id=102  rev=1
-```
-
-## 第64章　遅着した改訂で過去の有効区間を割る
+### 遅着した改訂で過去の有効区間を割る
 
 ```text
 第1回の照合　JVM 211354　更新前 0 行
@@ -1891,7 +1652,27 @@ AUTOCDC_INVALID_STATE.KEY_SCHEMA_DRIFT
   id=101  yen_at_2=3600
 ```
 
-## 第65章　取消と再受付の間を空白のまま残す
+### 遅着した改訂を差し込み、過去時点の注文を読む
+
+[本文・練習の端末図](../course/images/ch52)
+
+```text
+第1回の照合
+  id=101  qty=2  since=1  until=3
+  id=101  qty=4  since=3  until=None
+
+第2回の照合
+  id=101  qty=2  since=1  until=2
+  id=101  qty=3  since=2  until=3
+  id=101  qty=4  since=3  until=None
+
+練習の照合
+  id=101  qty=3  yen=3600
+```
+
+## 第53章　取消・再受付の空白と古い再送を扱う
+
+### 取消と再受付の間を空白のまま残す
 
 ```text
 第1回の照合　JVM 221872　更新前 0 行
@@ -1914,36 +1695,165 @@ AUTOCDC_INVALID_STATE.KEY_SCHEMA_DRIFT
   active_at_3=0
 ```
 
-## 第66章　同じ番号を使う二店の履歴を別々に復旧する
+### 取消から再受付までの空白を履歴で確かめる
+
+[本文・練習の端末図](../course/images/ch53)
 
 ```text
-第1回の照合　JVM 237504　更新前 0 行
-表 UUID 9536eda0-4406-4446-962d-65c3e0455405
-コミット済みバッチ 0
-  shop=Kanda  id=101  qty=2  since=1  until=None
-  shop=Ueno  id=101  qty=1  since=1  until=None
+第1回の照合
+  id=102  qty=1  since=1  until=None
 
-第2回の照合　JVM 241723　更新前 2 行
-表 UUID 9536eda0-4406-4446-962d-65c3e0455405
-コミット済みバッチ 0,1
-  shop=Kanda  id=101  qty=2  since=1  until=None
-  shop=Ueno  id=101  qty=1  since=1  until=2
-  shop=Ueno  id=101  qty=2  since=2  until=None
+第2回の照合
+  id=102  qty=1  since=1  until=2
 
-第3回の照合　JVM 244302　更新前 3 行
-表 UUID 9536eda0-4406-4446-962d-65c3e0455405
-コミット済みバッチ 0,1,2
-  shop=Kanda  id=101  qty=2  since=1  until=3
-  shop=Kanda  id=101  qty=3  since=3  until=None
-  shop=Ueno  id=101  qty=1  since=1  until=2
-  shop=Ueno  id=101  qty=2  since=2  until=None
+第3回の照合
+  id=102  qty=1  since=1  until=2
+  id=102  qty=3  since=4  until=None
 
 練習の照合
-  shop=Kanda  yen_at_2=2400
-  shop=Ueno  yen_at_2=1600
+  active_at_3=0
 ```
 
-## 第67章　Kafka の別オフセットに現れた同じ注文を数える
+### 取消のあとで古い版が届いたときの現在表
+
+[本文・練習の端末図](../course/images/stale-delete)
+
+```text
+第1回の照合　JVM 220347　更新前 0 行
+表 UUID 445351e6-32c2-4e82-84d8-273a21724bb5
+コミット済みバッチ 0
+  id=101  shop=Kanda  qty=2  rev=1
+  id=102  shop=Ueno  qty=1  rev=1
+
+第2回の照合　JVM 223656　更新前 2 行
+表 UUID 445351e6-32c2-4e82-84d8-273a21724bb5
+コミット済みバッチ 0,1
+  id=101  shop=Kanda  qty=4  rev=3
+
+第3回の照合　JVM 228977　更新前 1 行
+表 UUID 445351e6-32c2-4e82-84d8-273a21724bb5
+コミット済みバッチ 0,1,2
+  id=101  shop=Kanda  qty=4  rev=3
+
+練習の照合
+  yen=4800
+```
+
+## 第54章　前日の原本を移し、永続台帳から再開する
+
+### 初便の原本を移しても訂正を引き継ぐ
+
+```text
+第1回の照合　JVM 211382　更新前 0 行
+表 UUID 411fbefc-2e25-4ce3-b810-155645b5ba54
+コミット済みバッチ 0
+  id=101  shop=Kanda  qty=2  rev=1
+  id=102  shop=Ueno  qty=1  rev=1
+
+第2回の照合　JVM 216911　更新前 2 行
+表 UUID 411fbefc-2e25-4ce3-b810-155645b5ba54
+コミット済みバッチ 0,1
+  id=101  shop=Kanda  qty=2  rev=1
+  id=102  shop=Ueno  qty=2  rev=2
+  id=103  shop=Kanda  qty=3  rev=1
+
+練習の照合
+  slips=3  yen=6400
+```
+
+### JVM を終了し、永続カタログから台帳を開き直す
+
+[本文・練習の端末図](../course/images/ch54)
+
+```text
+第1回の照合
+JVM pid=168180  更新前の保存行数=0
+コミット済みバッチ 0
+  id=101  shop=Kanda  qty=2
+  id=102  shop=Ueno  qty=1
+
+第2回の照合
+JVM pid=171208  更新前の保存行数=2
+コミット済みバッチ 0, 1
+  id=101  shop=Kanda  qty=2
+  id=102  shop=Ueno  qty=1
+  id=103  shop=Kanda  qty=3
+
+練習の照合
+  slips=3  yen=5600
+```
+
+## 第55章　空の便と同じ内容の再入荷を見分ける
+
+### 空の便と同じ内容の再入荷を見分ける
+
+```text
+第1回の照合　JVM 233247　更新前 0 行
+表 UUID e74f9ef4-10b6-48be-990f-39a256cae4b2
+コミット済みバッチ 0
+  orders=2  copies=3
+
+第2回の照合　JVM 236227　更新前 2 行
+表 UUID e74f9ef4-10b6-48be-990f-39a256cae4b2
+コミット済みバッチ 0
+  orders=2  copies=3
+
+第3回の照合　JVM 238464　更新前 2 行
+表 UUID e74f9ef4-10b6-48be-990f-39a256cae4b2
+コミット済みバッチ 0,1
+  orders=2  copies=3
+
+練習の照合
+  id=101  rev=1
+  id=102  rev=1
+```
+
+### 新着のない再起動と、次便からの再開を比べる
+
+[本文・練習の端末図](../course/images/ch55)
+
+```text
+第1回の照合
+JVM pid=177155  更新前の保存行数=0
+コミット済みバッチ 0
+  slips=2  ids=2
+
+第2回の照合
+JVM pid=183986  更新前の保存行数=2
+コミット済みバッチ 0
+  slips=2  ids=2
+
+第3回の照合
+JVM pid=186129  更新前の保存行数=2
+コミット済みバッチ 0, 1
+  slips=3  ids=3
+
+練習の照合
+  shop=Kanda  copies=5
+  shop=Ueno  copies=1
+```
+
+## 第56章　Kafka に注文を送り、別の消費者で照合する
+
+### Kafka Sink で注文を送り、独立した消費者で読む
+
+```text
+第1回の照合
+Kafka CLI と照合済み  6 件
+  id=101  shop=Kanda
+  id=102  shop=Ueno
+  id=103  shop=Kanda
+  id=104  shop=Ueno
+  id=105  shop=Kanda
+  id=106  shop=Ueno
+
+練習の照合
+  yen=11300
+```
+
+## 第57章　配信位置と注文番号を区別して再送を数える
+
+### Kafka の別オフセットに現れた同じ注文を数える
 
 ```text
 第1回の照合　JVM 214680　更新前 0 行
@@ -1966,7 +1876,28 @@ Kafka CLI と照合済み  3 件
   messages=3  events=2  yen=3200
 ```
 
-## 第68章　訂正の重複配送で膨らむ受信金額を検算する
+### 配信先パーティションとオフセットで伝票を特定する
+
+[本文・練習の端末図](../course/images/ch57)
+
+```text
+第1回の照合
+Kafka CLI と照合済み  6 件
+  partition=0  id=101  offset=0
+  partition=0  id=103  offset=1
+  partition=0  id=105  offset=2
+  partition=1  id=102  offset=0
+  partition=1  id=104  offset=1
+  partition=1  id=106  offset=2
+
+練習の照合
+  partition=0  slips=3  positions=3
+  partition=1  slips=3  positions=3
+```
+
+## 第58章　再送を含む原票から現在額と履歴額を求める
+
+### 訂正の重複配送で膨らむ受信金額を検算する
 
 ```text
 第1回の照合　JVM 227982　更新前 0 行
@@ -1995,7 +1926,28 @@ Kafka CLI と照合済み  5 件
   raw_yen=7200  current_yen=4000
 ```
 
-## 第69章　二度届いた遅延訂正を履歴の一区間に収める
+### 同じ Kafka キーの訂正を受け手で集計する
+
+[本文・練習の端末図](../course/images/ch58)
+
+```text
+第1回の照合
+  id=101  rev=1  qty=2
+  id=102  rev=1  qty=1
+
+第2回の照合
+Kafka CLI と照合済み  3 件
+  id=101  rev=1  qty=2
+  id=102  rev=1  qty=1
+  id=102  rev=2  qty=2
+
+練習の照合
+  current_yen=4000
+```
+
+### 二度届いた遅延訂正を履歴の一区間に収める
+
+[本文・練習の端末図](../course/images/late-replay)
 
 ```text
 第1回の照合　JVM 214698　更新前 0 行
@@ -2018,31 +1970,149 @@ Kafka CLI と照合済み  4 件
   messages=4  versions=3  yen_at_2=3600
 ```
 
-## 第70章　閉店時の Kafka 原票と永続履歴を独立に突合する
+## 第59章　店舗キーと明細キーの移行を全量再構築する
+
+### 店舗ごとの番号にキーを移行し、拒否後に全量再構築する
 
 ```text
-第1回の照合　JVM 230758　更新前 0 行
-表 UUID 30c8be54-d0d2-412e-a2c9-a7157b48c23a
+第1回の照合
+  id=101  shop=Ueno  qty=1
+
+第2回の照合
+AUTOCDC_INVALID_STATE.KEY_SCHEMA_DRIFT
+  id=101  shop=Ueno  qty=1
+
+第3回の照合
+  id=101  shop=Kanda  qty=3
+  id=101  shop=Ueno  qty=1
+
+練習の照合
+  orders=2  yen=4400
+```
+
+### 明細キーで履歴を再構築し、移行後の増分を確かめる
+
+[本文・練習の端末図](../course/images/ch60)
+
+```text
+第1回の照合
+  id=101  line=1  qty=2  since=1  until=2
+  id=101  line=2  qty=1  since=2  until=None
+
+第2回の照合
+AUTOCDC_INVALID_STATE.KEY_SCHEMA_DRIFT
+  id=101  line=1  qty=2  since=1  until=2
+  id=101  line=2  qty=1  since=2  until=None
+
+第3回の照合
+  id=101  line=1  qty=2  since=1  until=3
+  id=101  line=1  qty=3  since=3  until=None
+  id=101  line=2  qty=1  since=2  until=None
+
+第4回の照合
+  id=101  line=1  qty=2  since=1  until=3
+  id=101  line=1  qty=3  since=3  until=None
+  id=101  line=2  qty=1  since=2  until=4
+  id=101  line=2  qty=2  since=4  until=None
+
+練習の照合
+  yen_at_2=3200
+```
+
+### 同じ番号を使う二店の履歴を別々に復旧する
+
+[本文・練習の端末図](../course/images/shop-key)
+
+```text
+第1回の照合　JVM 237504　更新前 0 行
+表 UUID 9536eda0-4406-4446-962d-65c3e0455405
+コミット済みバッチ 0
+  shop=Kanda  id=101  qty=2  since=1  until=None
+  shop=Ueno  id=101  qty=1  since=1  until=None
+
+第2回の照合　JVM 241723　更新前 2 行
+表 UUID 9536eda0-4406-4446-962d-65c3e0455405
+コミット済みバッチ 0,1
+  shop=Kanda  id=101  qty=2  since=1  until=None
+  shop=Ueno  id=101  qty=1  since=1  until=2
+  shop=Ueno  id=101  qty=2  since=2  until=None
+
+第3回の照合　JVM 244302　更新前 3 行
+表 UUID 9536eda0-4406-4446-962d-65c3e0455405
+コミット済みバッチ 0,1,2
+  shop=Kanda  id=101  qty=2  since=1  until=3
+  shop=Kanda  id=101  qty=3  since=3  until=None
+  shop=Ueno  id=101  qty=1  since=1  until=2
+  shop=Ueno  id=101  qty=2  since=2  until=None
+
+練習の照合
+  shop=Kanda  yen_at_2=2400
+  shop=Ueno  yen_at_2=1600
+```
+
+## 第60章　総合演習　受信 JVM の異常終了から閉店報告を復元する
+
+### result-1.txt
+
+```text
+第1回の照合　JVM 255412　更新前 0 行
+表 UUID 2c1bac4e-f95f-4a60-8092-2d05a06a67a4
 コミット済みバッチ 0
 Kafka 6 件　業務イベント 6 件
   shop=Kanda  orders=3  yen=7800
   shop=Ueno  orders=3  yen=3500
+```
 
-第2回の照合　JVM 236355　更新前 6 行
-表 UUID 30c8be54-d0d2-412e-a2c9-a7157b48c23a
+### result-2.txt
+
+```text
+第2回の照合　JVM 256870　更新前 6 行
+表 UUID 2c1bac4e-f95f-4a60-8092-2d05a06a67a4
 コミット済みバッチ 0,1
 Kafka 8 件　業務イベント 8 件
   shop=Kanda  orders=3  yen=7800
   shop=Ueno  orders=2  yen=2800
+```
 
-第3回の照合　JVM 241635　更新前 7 行
-表 UUID 30c8be54-d0d2-412e-a2c9-a7157b48c23a
+### interrupted.txt
+
+```text
+JVM 258288  SIGKILL -9  offsets/2 あり  commits/2 なし
+```
+
+### result-3.txt
+
+```text
+第3回の照合　JVM 259010　更新前 7 行
+表 UUID 2c1bac4e-f95f-4a60-8092-2d05a06a67a4
 コミット済みバッチ 0,1,2
 Kafka 11 件　業務イベント 8 件
 Kafka CLI と照合済み  11 件
+JVM 258288  SIGKILL -9  offsets/2 あり  commits/2 なし
   shop=Kanda  orders=3  yen=7800
   shop=Ueno  orders=2  yen=2800
+```
 
+### history-audit.txt
+
+```text
+原票と全履歴の照合
+id   shop   qty  price  since  until
+101  Kanda    2   1200      1  現行
+102  Ueno     1    800      1  2
+102  Ueno     2    800      2  現行
+103  Kanda    3    800      1  現行
+104  Ueno     1   1500      1  2
+105  Kanda    2   1500      1  現行
+106  Ueno     1   1200      1  現行
+神田 7800 円  上野 2800 円
+```
+
+### practice.txt
+
+```text
 練習の照合
   messages=11  events=8  kafka_yen=10600  ledger_yen=10600
 ```
+
+[通常終了で同じ三便を処理した対照実験の端末図](../course/images/closing)

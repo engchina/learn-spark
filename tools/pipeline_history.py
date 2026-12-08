@@ -117,7 +117,8 @@ def serve(args, work, numbers, addr=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("chapter", type=int, choices=ROUNDS)
+    parser.add_argument("chapter", type=lambda value: 60 if value == "line-key" else int(value), choices=ROUNDS,
+                        metavar="LAB", help="51～59 または line-key（明細キー移行）")
     parser.add_argument("--step", action="store_true")
     parser.add_argument("--practice", action="store_true")
     parser.add_argument("--worker", nargs=2, help=argparse.SUPPRESS)
