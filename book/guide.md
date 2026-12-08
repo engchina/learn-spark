@@ -20,6 +20,8 @@ which python
 ls data/spark-4.3.0/README.md data/orders.csv
 ```
 
+**第 31 ～ 40 章でポート 15002 の BindException が出た。** 同じ PC で前の実習が Enter 待ちまたは実行中なら、そちらが終了して $ に戻ってから次の章を起動します。CLI はローカルの Spark Connect にこのポートで接続します。
+
 **Windows のブラウザーで Spark UI が開けない。** 第 21 章を --step 付きで起動し、結果を確認する画面で止めます。同じマシンでほかの Spark が動いている場合は 4041 以降のポートになることがあります。
 
 ## アプリを配布して動かす　JVM の二つの入口
@@ -88,7 +90,7 @@ requirements.txt は教材の実行環境を作るためのものです。Python
 
 ## 公式の配布版を用意する
 
-第 1 章の pip 版だけで全 30 章を進められます。Apache の配布物に含まれるサンプルまで試すときは、別のフォルダーに Hadoop 3 向けのバイナリー版を展開します。ローカルモードでこの配布版を使うために HDFS を起動する必要はありません。
+第 1 章の pip 版だけで第 1 ～ 30 章を進められます。Apache の配布物に含まれるサンプルまで試すときは、別のフォルダーに Hadoop 3 向けのバイナリー版を展開します。ローカルモードでこの配布版を使うために HDFS を起動する必要はありません。
 
 ```bash
 mkdir -p .lab/distribution
@@ -167,7 +169,7 @@ bin/spark-submit --master 'local[2]' examples/src/main/r/dataframe.R
 
 ## 履歴・復旧・配信の記録をたどる
 
-第 6 部は各章冒頭のコマンドを教材ルートで実行します。履歴の基礎とキー移行には pipeline_history.py、永続表と障害復旧には durable_pipeline.py を使います。--practice を加えると、最後の状態で練習用 SQL も実行します。端末の先頭に出る作業場所を別の端末で開いてください。
+第 6 部は各章冒頭のコマンドを教材ルートで実行します。履歴の基礎とキー移行には pipeline_history.py、永続表と障害復旧には durable_pipeline.py を使います。--step --practice で、最後の状態のまま練習 SQL まで進めます。端末の先頭に出る作業場所を別の端末で開いてください。
 
 | 調べたいこと | 照合するもの |
 |---|---|

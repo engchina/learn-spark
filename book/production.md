@@ -10,6 +10,10 @@
 
 実習環境は Ubuntu 24.04.3、Python 3.12.3、OpenJDK 21、PySpark 4.3.0 です。すでに導入済みの WSL を使用し、教材用に独立した仮想環境を作成しました。WSL の新規導入、Windows の再起動、apt update、システムパッケージの新規導入は今回の追試の対象外です。
 
+初読用の改訂では、全 60 章の主実習と第 6 部の対照実験を合わせた 70 ケースで、本文の出力と練習結果を実測記録に照合しました。第 25 章では、店舗別と書籍別の小計をそれぞれ足し直し、差額 0 円を確認しました。第 60 章では未コミットの便から再開し、Kafka の原票と Iceberg の全履歴も照合しました。
+
+既存の WSL 上で GitHub から教材を別に取得し、新しい仮想環境への依存関係の導入、カタログと Kafka の準備を追試しました。PySpark・Scala の対話シェル、編集した Python 練習ファイル、spark-submit の起動、実行中の Spark UI の Jobs 表示も確認しました。
+
 ## PDF を再生成する
 
 日本語フォントには Noto Serif CJK JP と Noto Sans CJK JP、コードには DejaVu Sans Mono を使用します。Python の組版用パッケージと Chromium を導入後、教材のルートで実行します。BOOK_CHROMIUM を設定すると、すでに導入済みの Chromium の実行ファイルも選べます。
