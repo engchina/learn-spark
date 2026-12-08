@@ -164,3 +164,20 @@ bin/spark-submit --master 'local[2]' examples/src/main/r/dataframe.R
 | 外部に何が残ったか | 第 47・48・50 章の outbox/ とその中の part ファイル |
 
 実習ツールをもう一度起動すると別の作業場所から始まります。各回を同じ表で比べるには、一度の起動の中で Enter を押して進めます。Auto CDC の表はサーバー終了時に解放されます。JSON、照合記録、外部 Sink のファイルは終了後も開けます。
+
+## 履歴・復旧・配信の記録をたどる
+
+第 6 部は教材ルートで python tools/pipeline_history.py 章番号 --step を実行します。--practice を加えると、最後の状態で練習用 SQL も実行します。端末の先頭に出る作業場所を別の端末で開いてください。
+
+| 調べたいこと | 照合するもの |
+|---|---|
+| 訂正前に有効だった版 | history の __START_AT と __END_AT、各回の result-番号.txt |
+| 再起動前の表を読めたか | server-番号.txt の PID・処理前行数、metastore_db と warehouse |
+| 新しいバッチを処理したか | checkpoints 以下の commits の数値ファイル名 |
+| Kafka に届いた key と value | kafka-consumer.txt、consumer.log、作業場所の broker-data |
+| 旧キーで実行を拒否したか | cli-2.log の KEY_SCHEMA_DRIFT と migration.txt |
+| 再構築した対象と照合値 | cli-3.log、result-3.txt、最終状態の practice.txt |
+
+SCD Type 2 の Python API は stored_as_scd_type=2、SQL は STORED AS SCD TYPE 2 です。4.3.0 の公式ガイドは主に Type 1 を解説しているため、本書の区間例は同版の実行で追試しました。
+
+[公式プログラミングガイド](https://spark.apache.org/docs/4.3.0/declarative-pipelines-programming-guide.html) ・ [同版の SCD Type 2 統合テスト](https://github.com/apache/spark/blob/v4.3.0/sql/pipelines/src/test/scala/org/apache/spark/sql/pipelines/graph/AutoCdcScd2SinglePipelineSuite.scala)

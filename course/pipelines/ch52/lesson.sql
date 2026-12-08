@@ -1,0 +1,5 @@
+CREATE STREAMING TABLE history
+FLOW AUTO CDC FROM STREAM(changes)
+KEYS (id) SEQUENCE BY rev
+COLUMNS (id, shop, qty, price)
+STORED AS SCD TYPE 2;

@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 BOOK = ROOT / "book"
-LEVELS = ["初級編", "中級編", "上級編", "宣言型パイプライン編", "宣言型パイプライン実践編"]
+LEVELS = ["初級編", "中級編", "上級編", "宣言型パイプライン編", "宣言型パイプライン実践編", "履歴・復旧・配信編"]
 
 
 def render(text):
@@ -26,7 +26,7 @@ def manuscript():
     sheets = ['<section class="sheet cover"><span>WSL 2　／　Ubuntu 24.04</span>'
               '<div class="rule"></div><h1>手を動かして学ぶ<br>Apache Spark</h1>'
               '<p>4.3.0 対応　日本語ハンズオン</p>'
-              '<div class="imprint">対話シェルから宣言型パイプラインまで<br>書店の伝票で学ぶ　全 50 章</div></section>']
+              '<div class="imprint">対話シェルから宣言型パイプラインまで<br>書店の伝票で学ぶ　全 60 章</div></section>']
     intro = (ROOT / "README.md").read_text().split("### 本書の使い方")[1].split("### 第1部")[0]
     sheets.append(sheet("<h1>本書の使い方</h1>" + render(intro), "はじめに"))
     chapters = sorted((ROOT / "course").glob("0*/ch*.md"))

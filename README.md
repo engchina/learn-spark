@@ -1,8 +1,8 @@
 # 手を動かして学ぶ Apache Spark 4.3.0
 
-**WSL 2 の Ubuntu で学ぶ、全 50 章の日本語ハンズオン**
+**WSL 2 の Ubuntu で学ぶ、全 60 章の日本語ハンズオン**
 
-最初の題材は、Spark 自身の README です。対話シェルで一行を読み、単語を数え、その操作を一つのアプリにまとめます。続いて、神田と上野の書店から届いた 6 枚の伝票を使い、結合、集計、実行計画、ストリームの再開へと進みます。第 30 章では、訂正を反映した閉店報告を作り、原本から計算した金額と突き合わせます。第 4 部では同じ伝票から、Spark Declarative Pipelines の SQL と Python で店舗別の表と訂正後の日報を作ります。第 5 部では二店からの追記、取消・再送の反映、配送先への書き出し、台帳の再構築を試します。
+最初の題材は、Spark 自身の README です。対話シェルで一行を読み、単語を数え、その操作を一つのアプリにまとめます。続いて、神田と上野の書店から届いた 6 枚の伝票を使い、結合、集計、実行計画、ストリームの再開へと進みます。第 30 章では、訂正を反映した閉店報告を作り、原本から計算した金額と突き合わせます。第 4 部では同じ伝票から、Spark Declarative Pipelines の SQL と Python で店舗別の表と訂正後の日報を作ります。第 5 部では二店からの追記、取消・再送の反映、配送先への書き出し、台帳の再構築を試します。第 6 部は過去時点の注文、プロセス終了後の再開、Kafka への配信、Auto CDC のキー移行を扱います。
 
 [第 1 章から始める](course/01-beginner/ch01.md)　｜　[書籍版 PDF](book/learn-spark-ja.pdf)　｜　[実測結果](book/results.md)
 
@@ -87,6 +87,21 @@
 - [第50章　全量更新後の台帳と配送済みファイルを突き合わせる](course/05-pipeline-operations/ch50.md)
 
 第 41 章の初回セットアップには JDK 21 と Maven Central への接続が必要です。第 43 ～ 46 章の Auto CDC は、Spark と同じ版の行レベル操作対応テストカタログで実行します。第 47・48・50 章の外部 Sink はローカルのファイル出力です。
+
+### 第6部　履歴・復旧・配信編
+
+- [第51章　訂正前の売上を SCD Type 2 で残す](course/06-history-recovery/ch51.md)
+- [第52章　遅着した改訂を差し込み、過去時点の注文を読む](course/06-history-recovery/ch52.md)
+- [第53章　取消から再受付までの空白を履歴で確かめる](course/06-history-recovery/ch53.md)
+- [第54章　JVM を終了し、永続カタログから台帳を開き直す](course/06-history-recovery/ch54.md)
+- [第55章　新着のない再起動と、次便からの再開を比べる](course/06-history-recovery/ch55.md)
+- [第56章　Kafka Sink で注文を送り、独立した消費者で読む](course/06-history-recovery/ch56.md)
+- [第57章　配信先パーティションとオフセットで伝票を特定する](course/06-history-recovery/ch57.md)
+- [第58章　同じ Kafka キーの訂正を受け手で集計する](course/06-history-recovery/ch58.md)
+- [第59章　店舗ごとの番号にキーを移行し、拒否後に全量再構築する](course/06-history-recovery/ch59.md)
+- [第60章　明細キーで履歴を再構築し、移行後の増分を確かめる](course/06-history-recovery/ch60.md)
+
+第 51 ～ 53・59・60 章は第 41 章の行レベル操作対応カタログ、第 54・55 章は永続 Hive メタストアと Parquet、第 56 ～ 58 章はローカル Kafka ブローカーを使用します。各章のセットアップは本文冒頭を参照してください。
 
 ### Quick Start との対応
 

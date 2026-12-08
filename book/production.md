@@ -43,3 +43,11 @@ python tools/pipeline_tables.py "$RUN" answer
 カタログの本体は Apache Spark が公開する spark-catalyst_2.13 の 4.3.0 テスト JAR です。教材の BookCatalog はセッションごとに名前空間を初期化します。行レベル操作は Spark のテストカタログが提供し、Auto CDC の MERGE と処理位置の管理は Spark 4.3.0 が実行します。同じ章の CLI は同一 JVM のサーバーに接続します。サーバーの再起動をまたいで使う運用には、メタデータと表を永続化できる行レベル操作対応のカタログが必要です。第 41 章のテストカタログで同じ表に同時に書き込むと、試走で一部の行が欠落したため、この章の二本のフローは順番に実行しています。
 
 [公式の Auto CDC 要件](https://spark.apache.org/docs/4.3.0/declarative-pipelines-programming-guide.html#requirements) ・ [Spark 4.3.0 の Auto CDC 統合テストのカタログ設定](https://github.com/apache/spark/blob/v4.3.0/sql/pipelines/src/test/scala/org/apache/spark/sql/pipelines/graph/AutoCdcGraphExecutionTestMixin.scala)
+
+## 第 6 部の実行と図版
+
+第 51 ～ 60 章の各回と練習を Bash の疑似端末から実行しました。各図は SQL が返した値をその端末で表示し、Chromium から撮影しています。キー移行の二回目は、CLI の非ゼロ終了と KEY_SCHEMA_DRIFT の両方を検証し、拒否後に残った表を同じ SQL で照合しました。
+
+履歴とキー移行は第 5 部のメモリカタログを使います。再起動実験は別構成で、Hive メタストアをローカル Derby に永続化し、Parquet の出力とファイルストリームのチェックポイントを保持しました。各回で Python・JVM を終了し、次の JVM で更新前の行数を実測しました。この二章で復旧を確認した対象は追記表です。
+
+Kafka の実習は単一ノードの Apache Kafka 4.3.2（KRaft）、2 パーティション、複製数 1 で行いました。送信側は Spark 4.3.0 の Kafka コネクターと Kafka クライアント 3.9.2 です。Spark 側のバッチコンシューマーと Kafka 付属のコンソールコンシューマーを別プロセスで実行し、最終配送分を含む全メッセージの key/value と件数を順序に依存せず照合しました。ブローカーは実習終了時に停止します。

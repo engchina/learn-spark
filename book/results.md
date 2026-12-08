@@ -1,4 +1,4 @@
-# 全 50 章の実測結果
+# 全 60 章の実測結果
 
 WSL 2、Ubuntu 24.04、Python 3.12、Java 21、Apache Spark 4.3.0 の local[2] で、第 1 ～ 30 章の本文 90 ステップと章末の練習 30 題を実行しました。以下は実習ツールが各ステップの標準出力に記録した値です。実行計画の内部番号、Spark UI のポート、ファイル名は実行ごとに変わることがあります。
 
@@ -1608,4 +1608,195 @@ expected 12100 actual 12100 slips 6
 
 練習の照合
   sold=7  exported=10
+```
+
+# 第6部　各回と練習の実測結果
+
+各図の撮影回に実行した SQL の出力です。JVM の PID は起動ごとに変わります。第 59・60 章の二回目は、キー変更の拒否を確認してから既存表を照合しました。
+
+## 第51章　訂正前の売上を SCD Type 2 で残す
+
+```text
+第1回の照合
+  id=101  qty=2  since=1  until=None
+  id=102  qty=1  since=1  until=None
+
+第2回の照合
+  id=101  qty=2  since=1  until=None
+  id=102  qty=1  since=1  until=2
+  id=102  qty=2  since=2  until=None
+
+練習の照合
+  current_yen=4000
+```
+
+## 第52章　遅着した改訂を差し込み、過去時点の注文を読む
+
+```text
+第1回の照合
+  id=101  qty=2  since=1  until=3
+  id=101  qty=4  since=3  until=None
+
+第2回の照合
+  id=101  qty=2  since=1  until=2
+  id=101  qty=3  since=2  until=3
+  id=101  qty=4  since=3  until=None
+
+練習の照合
+  id=101  qty=3  yen=3600
+```
+
+## 第53章　取消から再受付までの空白を履歴で確かめる
+
+```text
+第1回の照合
+  id=102  qty=1  since=1  until=None
+
+第2回の照合
+  id=102  qty=1  since=1  until=2
+
+第3回の照合
+  id=102  qty=1  since=1  until=2
+  id=102  qty=3  since=4  until=None
+
+練習の照合
+  active_at_3=0
+```
+
+## 第54章　JVM を終了し、永続カタログから台帳を開き直す
+
+```text
+第1回の照合
+JVM pid=168180  更新前の保存行数=0
+コミット済みバッチ 0
+  id=101  shop=Kanda  qty=2
+  id=102  shop=Ueno  qty=1
+
+第2回の照合
+JVM pid=171208  更新前の保存行数=2
+コミット済みバッチ 0, 1
+  id=101  shop=Kanda  qty=2
+  id=102  shop=Ueno  qty=1
+  id=103  shop=Kanda  qty=3
+
+練習の照合
+  slips=3  yen=5600
+```
+
+## 第55章　新着のない再起動と、次便からの再開を比べる
+
+```text
+第1回の照合
+JVM pid=177155  更新前の保存行数=0
+コミット済みバッチ 0
+  slips=2  ids=2
+
+第2回の照合
+JVM pid=183986  更新前の保存行数=2
+コミット済みバッチ 0
+  slips=2  ids=2
+
+第3回の照合
+JVM pid=186129  更新前の保存行数=2
+コミット済みバッチ 0, 1
+  slips=3  ids=3
+
+練習の照合
+  shop=Kanda  copies=5
+  shop=Ueno  copies=1
+```
+
+## 第56章　Kafka Sink で注文を送り、独立した消費者で読む
+
+```text
+第1回の照合
+Kafka CLI と照合済み  6 件
+  id=101  shop=Kanda
+  id=102  shop=Ueno
+  id=103  shop=Kanda
+  id=104  shop=Ueno
+  id=105  shop=Kanda
+  id=106  shop=Ueno
+
+練習の照合
+  yen=11300
+```
+
+## 第57章　配信先パーティションとオフセットで伝票を特定する
+
+```text
+第1回の照合
+Kafka CLI と照合済み  6 件
+  partition=0  id=101  offset=0
+  partition=0  id=103  offset=1
+  partition=0  id=105  offset=2
+  partition=1  id=102  offset=0
+  partition=1  id=104  offset=1
+  partition=1  id=106  offset=2
+
+練習の照合
+  partition=0  slips=3  positions=3
+  partition=1  slips=3  positions=3
+```
+
+## 第58章　同じ Kafka キーの訂正を受け手で集計する
+
+```text
+第1回の照合
+  id=101  rev=1  qty=2
+  id=102  rev=1  qty=1
+
+第2回の照合
+Kafka CLI と照合済み  3 件
+  id=101  rev=1  qty=2
+  id=102  rev=1  qty=1
+  id=102  rev=2  qty=2
+
+練習の照合
+  current_yen=4000
+```
+
+## 第59章　店舗ごとの番号にキーを移行し、拒否後に全量再構築する
+
+```text
+第1回の照合
+  id=101  shop=Ueno  qty=1
+
+第2回の照合
+AUTOCDC_INVALID_STATE.KEY_SCHEMA_DRIFT
+  id=101  shop=Ueno  qty=1
+
+第3回の照合
+  id=101  shop=Kanda  qty=3
+  id=101  shop=Ueno  qty=1
+
+練習の照合
+  orders=2  yen=4400
+```
+
+## 第60章　明細キーで履歴を再構築し、移行後の増分を確かめる
+
+```text
+第1回の照合
+  id=101  line=1  qty=2  since=1  until=2
+  id=101  line=2  qty=1  since=2  until=None
+
+第2回の照合
+AUTOCDC_INVALID_STATE.KEY_SCHEMA_DRIFT
+  id=101  line=1  qty=2  since=1  until=2
+  id=101  line=2  qty=1  since=2  until=None
+
+第3回の照合
+  id=101  line=1  qty=2  since=1  until=3
+  id=101  line=1  qty=3  since=3  until=None
+  id=101  line=2  qty=1  since=2  until=None
+
+第4回の照合
+  id=101  line=1  qty=2  since=1  until=3
+  id=101  line=1  qty=3  since=3  until=None
+  id=101  line=2  qty=1  since=2  until=4
+  id=101  line=2  qty=2  since=4  until=None
+
+練習の照合
+  yen_at_2=3200
 ```

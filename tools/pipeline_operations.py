@@ -87,12 +87,8 @@ def next_input(work, chapter, number, rows):
         (work / "inbox/changes/Ueno.json").rename(work / "archived-Ueno.json")
 
 
-def start_server(work, token):
-    jars = [ROOT / ".lab/catalog" / name for name in
-            ("spark-catalyst_2.13-4.3.0-tests.jar", "bookshop.jar")]
-    if not all(p.is_file() for p in jars):
-        raise SystemExit("先に bash tools/catalog/setup.sh を実行してください。")
-    return (SparkSession.builder.master("local[2]").appName("Bookshop SDP")
+def start_server(work, token, *, hive=False, connector_jars=()):
+    builder = (SparkSession.builder.master("local[2]").appName("Bookshop SDP")
             .config("spark.ui.enabled", "false")
             .config("spark.ui.showConsoleProgress", "false")
             .config("spark.plugins", "org.apache.spark.sql.connect.SparkConnectPlugin")
@@ -100,9 +96,19 @@ def start_server(work, token):
             .config("spark.connect.grpc.binding.port", "0")
             .config("spark.connect.authenticate.token", token)
             .config("spark.sql.warehouse.dir", (work / "warehouse").as_uri())
-            .config("spark.sql.shuffle.partitions", "2")
-            .config("spark.sql.catalog.shop", CATALOG)
-            .config("spark.jars", ",".join(map(str, jars))).getOrCreate())
+            .config("spark.sql.shuffle.partitions", "2"))
+    if hive:
+        url = f"jdbc:derby:{work / 'metastore_db'};create=true"
+        builder = builder.config("spark.hadoop.javax.jdo.option.ConnectionURL", url).enableHiveSupport()
+    elif connector_jars:
+        builder = builder.config("spark.jars", ",".join(map(str, connector_jars)))
+    else:
+        jars = [ROOT / ".lab/catalog" / name for name in
+                ("spark-catalyst_2.13-4.3.0-tests.jar", "bookshop.jar")]
+        if not all(p.is_file() for p in jars):
+            raise SystemExit("先に bash tools/catalog/setup.sh を実行してください。")
+        builder = builder.config("spark.sql.catalog.shop", CATALOG).config("spark.jars", ",".join(map(str, jars)))
+    return builder.getOrCreate()
 
 
 def observe(spark, sql_file, dest, heading):
